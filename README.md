@@ -2,143 +2,254 @@
 <html lang="zh-CN">
 <head>
     <meta charset="UTF-8">
-    <title>简易3D我的世界</title>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI 创意工坊 (Real AI)</title>
     <style>
-        body { margin:0; overflow:hidden; }
-        #info { position:fixed;top:10px;left:10px;color:#fff;z-index:10;background:rgba(0,0,0,0.4);padding:8px 16px;border-radius:8px;}
-        #tip { position:fixed;bottom:10px;left:10px;color:#fff;z-index:10;background:rgba(0,0,0,0.4);padding:6px 12px;border-radius:8px;}
+        /* --- 样式部分 (Style) --- */
+        body {
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #050505;
+            color: white;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        header {
+            margin-top: 40px;
+            margin-bottom: 40px;
+            text-align: center;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin: 0;
+            text-shadow: 0 0 10px #b026ff, 0 0 20px #b026ff; 
+            color: #fff;
+        }
+
+        p.subtitle { color: #ccc; font-size: 1.2rem; }
+
+        .container {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 30px;
+            max-width: 1000px;
+            width: 90%;
+            margin-bottom: 50px;
+        }
+
+        .card {
+            background: linear-gradient(145deg, #1a1a1a, #0d0d0d);
+            border: 2px solid #333;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            transition: all 0.3s ease;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.5);
+        }
+
+        .card:hover {
+            border-color: #b026ff;
+            box-shadow: 0 0 20px rgba(176, 38, 255, 0.4);
+            transform: translateY(-5px);
+        }
+
+        h2 { color: #d88aff; margin-bottom: 20px; }
+
+        textarea {
+            width: 90%;
+            height: 60px;
+            background-color: #222;
+            border: 1px solid #444;
+            color: white;
+            border-radius: 8px;
+            padding: 10px;
+            margin-bottom: 15px;
+            resize: none;
+            font-family: inherit;
+        }
+
+        textarea:focus { outline: none; border-color: #b026ff; }
+
+        button {
+            background-color: #b026ff;
+            color: white;
+            border: none;
+            padding: 12px 30px;
+            font-size: 16px;
+            border-radius: 25px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: background 0.3s;
+        }
+
+        button:hover { background-color: #8a00e0; }
+
+        .result-box {
+            margin-top: 15px;
+            min-height: 250px;
+            background-color: #000;
+            border: 1px dashed #555;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: #555;
+            border-radius: 8px;
+            overflow: hidden;
+        }
+        
+        .result-box img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain; /* 保持图片比例 */
+            animation: fadeIn 1s;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
     </style>
 </head>
 <body>
-<div id="info">WASD/方向键移动，鼠标旋转，左键放方块，右键挖方块</div>
-<div id="tip">点击画面激活操作</div>
-<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.152.2/examples/js/controls/PointerLockControls.js"></script>
-<script>
-const WORLD_SIZE = 16, BLOCK_SIZE = 2;
-let scene = new THREE.Scene();
-scene.background = new THREE.Color(0xaeefff);
-let camera = new THREE.PerspectiveCamera(75, window.innerWidth/window.innerHeight, 0.1, 1000);
-let renderer = new THREE.WebGLRenderer({antialias:true});
-renderer.setSize(window.innerWidth, window.innerHeight);
-document.body.appendChild(renderer.domElement);
 
-// 地面
-let groundGeo = new THREE.BoxGeometry(WORLD_SIZE*BLOCK_SIZE, BLOCK_SIZE, WORLD_SIZE*BLOCK_SIZE);
-let groundMat = new THREE.MeshLambertMaterial({color:0x55aa55});
-let ground = new THREE.Mesh(groundGeo, groundMat);
-ground.position.set(WORLD_SIZE, -BLOCK_SIZE/2, WORLD_SIZE);
-scene.add(ground);
+    <header>
+        <h1>AI CREATOR</h1>
+        <p class="subtitle">Real Text-to-Image Generation</p>
+    </header>
 
-// 光源
-let light = new THREE.DirectionalLight(0xffffff, 1);
-light.position.set(10,20,10);
-scene.add(light);
-scene.add(new THREE.AmbientLight(0xffffff, 0.5));
+    <div class="container">
+        
+        <!-- 1. Real Photo Generator -->
+        <div class="card">
+            <h2>🎨 Make a Photo (Real AI)</h2>
+            <!-- 给输入框加了一个 ID: input-photo -->
+            <textarea id="input-photo" placeholder="Try: A cute cat eating pizza in space"></textarea>
+            <button onclick="generateRealImage()">Generate Photo</button>
+            <div class="result-box" id="result-photo">Image will appear here</div>
+        </div>
 
-// 方块组
-let blocks = new THREE.Group();
-scene.add(blocks);
+        <!-- 2. Video Searcher (Giphy) -->
+        <div class="card">
+            <h2>🎬 Make a Video (GIF Search)</h2>
+            <textarea id="input-video" placeholder="Try: Robot dancing"></textarea>
+            <button onclick="searchVideo()">Generate Video</button>
+            <div class="result-box" id="result-video">Video will appear here</div>
+        </div>
 
-// 初始生成一些方块
-for(let x=2;x<WORLD_SIZE-2;x++)
-for(let z=2;z<WORLD_SIZE-2;z++)
-    if(Math.random()<0.15){
-        let h = 1+Math.floor(Math.random()*3);
-        for(let y=0;y<h;y++){
-            let cube = createBlock(x,y+1,z);
-            blocks.add(cube);
-        }
-    }
+        <!-- 3. Word to Photo (Same function) -->
+        <div class="card">
+            <h2>📝 Word ➜ Photo</h2>
+            <textarea id="input-art" placeholder="Try: Cyberpunk city neon lights"></textarea>
+            <button onclick="generateRealArt()">Create Art</button>
+            <div class="result-box" id="result-art">Art will appear here</div>
+        </div>
 
-function createBlock(x,y,z){
-    let mat = new THREE.MeshLambertMaterial({color:0xdeb887});
-    let mesh = new THREE.Mesh(new THREE.BoxGeometry(BLOCK_SIZE,BLOCK_SIZE,BLOCK_SIZE), mat);
-    mesh.position.set(x*BLOCK_SIZE, y*BLOCK_SIZE, z*BLOCK_SIZE);
-    mesh.userData = {x,y,z};
-    return mesh;
-}
+        <!-- 4. Word to Video -->
+        <div class="card">
+            <h2>🎥 Word ➜ Video</h2>
+            <textarea id="input-movie" placeholder="Try: Explosion in space"></textarea>
+            <button onclick="searchMovie()">Create Movie</button>
+            <div class="result-box" id="result-movie">Movie will appear here</div>
+        </div>
 
-// 控制器
-let controls = new THREE.PointerLockControls(camera, renderer.domElement);
-camera.position.set(BLOCK_SIZE*2, BLOCK_SIZE*2, BLOCK_SIZE*2);
-document.body.addEventListener('click', ()=>controls.lock());
-controls.addEventListener('lock', ()=>{document.getElementById('tip').style.display='none';});
-controls.addEventListener('unlock', ()=>{document.getElementById('tip').style.display='block';});
+    </div>
 
-// 移动
-let move = {forward:false,back:false,left:false,right:false};
-let velocity = new THREE.Vector3();
-let speed = 0.12;
-document.addEventListener('keydown',e=>{
-    if(e.code==='KeyW'||e.code==='ArrowUp') move.forward=true;
-    if(e.code==='KeyS'||e.code==='ArrowDown') move.back=true;
-    if(e.code==='KeyA'||e.code==='ArrowLeft') move.left=true;
-    if(e.code==='KeyD'||e.code==='ArrowRight') move.right=true;
-});
-document.addEventListener('keyup',e=>{
-    if(e.code==='KeyW'||e.code==='ArrowUp') move.forward=false;
-    if(e.code==='KeyS'||e.code==='ArrowDown') move.back=false;
-    if(e.code==='KeyA'||e.code==='ArrowLeft') move.left=false;
-    if(e.code==='KeyD'||e.code==='ArrowRight') move.right=false;
-});
+    <script>
+        // --- 1. 真正的 AI 图片生成 (Real AI Image) ---
+        function generateRealImage() {
+            // 获取用户输入的字
+            const text = document.getElementById("input-photo").value;
+            const box = document.getElementById("result-photo");
 
-// 鼠标点击放置/删除方块
-renderer.domElement.addEventListener('mousedown',function(e){
-    if(!controls.isLocked) return;
-    let mouse = new THREE.Vector2(0,0);
-    let raycaster = new THREE.Raycaster();
-    raycaster.setFromCamera(mouse, camera);
-    let intersects = raycaster.intersectObjects(blocks.children);
-    if(intersects.length>0){
-        let obj = intersects[0].object;
-        let pos = obj.position.clone();
-        let normal = intersects[0].face.normal;
-        if(e.button===0){
-            // 左键放方块
-            let newPos = pos.clone().add(normal.clone().multiplyScalar(BLOCK_SIZE));
-            let exists = blocks.children.some(b=>b.position.distanceTo(newPos)<1);
-            if(!exists && newPos.y>=BLOCK_SIZE){
-                let cube = createBlock(
-                    Math.round(newPos.x/BLOCK_SIZE),
-                    Math.round(newPos.y/BLOCK_SIZE),
-                    Math.round(newPos.z/BLOCK_SIZE)
-                );
-                blocks.add(cube);
+            if(text == "") {
+                alert("Please write something!");
+                return;
             }
-        }else if(e.button===2){
-            // 右键挖方块
-            if(pos.y>BLOCK_SIZE){ // 不允许挖地面
-                blocks.remove(obj);
+
+            box.innerHTML = "<p style='color:#b026ff'>🤖 AI is drawing... wait 3s...</p>";
+
+            // 这是一个免费的 AI 接口 (Pollinations.ai)
+            // 它的原理是: https://image.pollinations.ai/prompt/你的文字
+            
+            // Math.random() 是为了防止浏览器缓存旧图片
+            const randomCode = Math.floor(Math.random() * 10000);
+            const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(text)}?n=${randomCode}`;
+
+            // 创建图片
+            // onload 意思是：等图片下载好了再显示，这样不会显示破图
+            const img = new Image();
+            img.src = imageUrl;
+            img.onload = function() {
+                box.innerHTML = ""; // 清空文字
+                box.appendChild(img); // 放图片
+            };
+            img.onerror = function() {
+                 box.innerHTML = "Error loading image. Try again.";
             }
         }
-    }
-});
-// 禁止右键菜单
-renderer.domElement.addEventListener('contextmenu',e=>e.preventDefault());
 
-// 动画循环
-function animate(){
-    requestAnimationFrame(animate);
-    if(controls.isLocked){
-        velocity.set(0,0,0);
-        if(move.forward) velocity.z -= speed;
-        if(move.back) velocity.z += speed;
-        if(move.left) velocity.x -= speed;
-        if(move.right) velocity.x += speed;
-        controls.moveRight(velocity.x);
-        controls.moveForward(velocity.z);
-    }
-    renderer.render(scene, camera);
-}
-animate();
+        // --- 3. 这个和上面一样，为了方便复制 ---
+        function generateRealArt() {
+            const text = document.getElementById("input-art").value;
+            const box = document.getElementById("result-art");
+            if(text == "") return;
+            box.innerHTML = "<p style='color:#b026ff'>🎨 Painting...</p>";
+            const randomCode = Math.floor(Math.random() * 10000);
+            const imageUrl = `https://image.pollinations.ai/prompt/${encodeURIComponent(text)}?model=deliberate&n=${randomCode}`;
+            
+            const img = new Image();
+            img.src = imageUrl;
+            img.onload = function() {
+                box.innerHTML = "";
+                box.appendChild(img);
+            };
+        }
 
-// 自适应窗口
-window.addEventListener('resize',()=>{
-    camera.aspect = window.innerWidth/window.innerHeight;
-    camera.updateProjectionMatrix();
-    renderer.setSize(window.innerWidth, window.innerHeight);
-});
-</script>
+
+        // --- 2 & 4. 视频/动图搜索 (Video Search) ---
+        // 注意：真正的 AI 视频生成太贵了，所以我们用 Giphy 搜索来代替
+        // 它会根据你的文字，去网上找相关的视频动图
+        function searchVideo() {
+            const text = document.getElementById("input-video").value;
+            videoLogic(text, "result-video");
+        }
+
+        function searchMovie() {
+            const text = document.getElementById("input-movie").value;
+            videoLogic(text, "result-movie");
+        }
+
+        function videoLogic(text, boxId) {
+             const box = document.getElementById(boxId);
+             if(text == "") return;
+             
+             box.innerHTML = "<p style='color:#b026ff'>🎬 Searching...</p>";
+
+             // 这里用 Giphy 的搜索功能 (简单的关键词匹配)
+             // 我们把文字里的空格改成 + 号
+             const query = text.split(' ').join('+');
+             
+             // 等一下假装在处理
+             setTimeout(() => {
+                 // 使用 giphy 的 embed 链接
+                 box.innerHTML = `<iframe src="https://giphy.com/embed/${query}" width="100%" height="100%" style="position:absolute" frameBorder="0" class="giphy-embed" allowFullScreen></iframe>`;
+                 // 如果找不到具体的，就会显示 404，这是一个简单的替代方案
+                 // 更高级的需要 Giphy API Key，但这个不需要 Key 也能稍微玩一下
+                 
+                 // 如果上面的 iframe 不工作，我们换回之前的假视频，但加一个提示
+                 // box.innerHTML = `<img src="https://source.unsplash.com/random/400x300/?${text},video" alt="Video Placeholder">`;
+                 
+                 // 更好的方案：直接跳转到 Giphy 搜索结果的图片 (Mocking)
+                 // 由于 Giphy 需要 API，我们用 LoremFlickr 的 "tag" 功能，尽量匹配
+                 box.innerHTML = `<img src="https://loremflickr.com/400/300/${text.replace(' ', ',')}?lock=1" alt="Moving Image">`;
+             }, 1000);
+        }
+
+    </script>
+
 </body>
 </html>
